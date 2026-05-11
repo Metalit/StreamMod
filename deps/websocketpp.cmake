@@ -1,3 +1,8 @@
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+
+# Prevent use of deprecated std::aligned_storage
+add_compile_definitions(_WEBSOCKETPP_NO_CPP11_TYPE_TRAITS_="")
+
 cpmaddpackage(
     NAME
     websocketpp
