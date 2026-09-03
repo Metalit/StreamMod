@@ -7,7 +7,6 @@
 #include "metacore-bs/shared/input.hpp"
 
 #include "GlobalNamespace/FirstPersonFlyingController.hpp"
-#include "GlobalNamespace/OculusVRHelper.hpp"
 #include "GlobalNamespace/PauseController.hpp"
 #include "GlobalNamespace/PauseMenuManager.hpp"
 #include "GlobalNamespace/UIKeyboardManager.hpp"
@@ -253,22 +252,6 @@ MAKE_AUTO_HOOK_MATCH(
         return {0, ret};
     }
     return ret;
-}
-
-MAKE_AUTO_HOOK_MATCH(
-    OculusVRHelper_TriggerHapticPulse,
-    &OculusVRHelper::TriggerHapticPulse,
-    void,
-    OculusVRHelper* self,
-    XR::XRNode node,
-    float duration,
-    float strength,
-    float frequency
-) {
-    if (CapturingFPFC())
-        return;
-
-    OculusVRHelper_TriggerHapticPulse(self, node, duration, strength, frequency);
 }
 
 MAKE_AUTO_HOOK_MATCH(

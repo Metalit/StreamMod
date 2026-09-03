@@ -16,29 +16,29 @@ using namespace UnityEngine;
 static constexpr float LoudnessDecreasePerSecond = 5;
 
 static ArrayW<StringW> GetDevices() {
-    static auto icall = i2c::resolve_icall<ArrayW<StringW>>("UnityEngine.Microphone::get_devices");
+    static auto icall = i2c::resolve_icall<ArrayW<StringW>>("UnityEngine.Microphone::get_devices").value();
     return icall();
 }
 
 static int GetMicrophoneDeviceIDFromName(StringW name) {
-    static auto icall = i2c::resolve_icall<int, StringW>("UnityEngine.Microphone::GetMicrophoneDeviceIDFromName");
+    static auto icall = i2c::resolve_icall<int, StringW>("UnityEngine.Microphone::GetMicrophoneDeviceIDFromName").value();
     return icall(name);
 }
 
 // static std::pair<int, int> GetDeviceCaps(int deviceId) {
-//     static auto icall = il2cpp_utils::resolve_icall<void, int, ByRef<int>, ByRef<int>>("UnityEngine.Microphone::GetDeviceCaps");
+//     static auto icall = il2cpp_utils::resolve_icall<void, int, ByRef<int>, ByRef<int>>("UnityEngine.Microphone::GetDeviceCaps").value();
 //     int min, max;
 //     icall(deviceId, byref(min), byref(max));
 //     return {min, max};
 // }
 
 static AudioClip* StartRecord(int deviceId, bool loop, float lengthSec, int frequency) {
-    static auto icall = i2c::resolve_icall<AudioClip*, int, bool, float, int>("UnityEngine.Microphone::StartRecord");
+    static auto icall = i2c::resolve_icall<AudioClip*, int, bool, float, int>("UnityEngine.Microphone::StartRecord").value();
     return icall(deviceId, loop, lengthSec, frequency);
 }
 
 static void EndRecord(int deviceId) {
-    static auto icall = i2c::resolve_icall<void, int>("UnityEngine.Microphone::EndRecord");
+    static auto icall = i2c::resolve_icall<void, int>("UnityEngine.Microphone::EndRecord").value();
     icall(deviceId);
 }
 

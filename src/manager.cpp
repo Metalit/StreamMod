@@ -141,6 +141,7 @@ void Manager::Init() {
     getConfig().Mic.AddChangeEvent([](bool) { UpdateMic(); });
     getConfig().FPFC.AddChangeEvent([](bool val) {
         UpdateMic();
+        MetaCore::Input::SetHaptics(MOD_ID, !val);
         if (val)
             FPFC::GetControllers();
         else
