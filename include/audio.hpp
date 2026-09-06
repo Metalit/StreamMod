@@ -19,6 +19,7 @@ DECLARE_CLASS_CODEGEN(StreamMod, AudioCapture, UnityEngine::MonoBehaviour) {
     DECLARE_INSTANCE_FIELD_DEFAULT(int, channels, -1);
     DECLARE_INSTANCE_FIELD_DEFAULT(MicCapture*, mic, nullptr);
     DECLARE_INSTANCE_FIELD_DEFAULT(bool, hasMicData, false);
+    DECLARE_INSTANCE_FIELD_DEFAULT(float, lastMicData, 0);
 
    public:
     std::function<void(std::span<float>, int, int)> callback;
@@ -31,3 +32,13 @@ DECLARE_CLASS_CODEGEN(StreamMod, AudioCapture, UnityEngine::MonoBehaviour) {
     Hollywood::SimpleLimiter limiter;
     bool initedLimiter = false;
 };
+
+// stolen from obs
+constexpr uint64_t util_mul_div64(uint64_t num, uint64_t mul, uint64_t div) {
+    uint64_t const rem = num % div;
+    return (num / div) * mul + (rem * mul) / div;
+}
+
+constexpr uint64_t AudioTimeIncrease(size_t samples, int sampleRate, int channels) {
+    return util_mul_div64(samples / channels, 1000000000, sampleRate);
+}

@@ -106,6 +106,11 @@
         "id": "reflectcpp",
         "versionRange": "^0.25.0",
         "additionalData": {}
+      },
+      {
+        "id": "camera-utils",
+        "versionRange": "^1.1.11",
+        "additionalData": {}
       }
     ]
   },
@@ -131,51 +136,81 @@
           }
         }
       },
-      "version": "4403.0.0"
+      "version": "4008.0.0"
+    },
+    {
+      "dependency": {
+        "id": "paper2_scotland2",
+        "versionRange": "=4.7.0",
+        "additionalData": {
+          "soLink": "https://github.com/Fernthedev/paperlog/releases/download/v4.7.0/libpaper2_scotland2.so",
+          "overrideSoName": "libpaper2_scotland2.so",
+          "modLink": "https://github.com/Fernthedev/paperlog/releases/download/v4.7.0/paper2_scotland2.qmod",
+          "branchName": "version/v4_7_0",
+          "compileOptions": {
+            "systemIncludes": [
+              "shared/utfcpp/source"
+            ]
+          },
+          "cmake": false
+        }
+      },
+      "version": "4.7.0"
     },
     {
       "dependency": {
         "id": "metacore",
-        "versionRange": "=2.0.2",
+        "versionRange": "=1.6.2",
         "additionalData": {
-          "soLink": "https://github.com/Metalit/MetaCore/releases/download/v2.0.2/libmetacore.so",
+          "soLink": "https://github.com/Metalit/MetaCore/releases/download/v1.6.2/libmetacore.so",
           "overrideSoName": "libmetacore.so",
-          "modLink": "https://github.com/Metalit/MetaCore/releases/download/v2.0.2/MetaCore.qmod",
-          "branchName": "version/v2_0_2",
+          "modLink": "https://github.com/Metalit/MetaCore/releases/download/v1.6.2/MetaCore.qmod",
+          "branchName": "version/v1_6_2",
           "cmake": true
         }
       },
-      "version": "2.0.2"
+      "version": "1.6.2"
     },
     {
       "dependency": {
         "id": "metacore-bs",
         "versionRange": "=1.0.0",
         "additionalData": {
-          "overrideSoName": "libmetacore-bs.so",
-          "cmake": true
+          "headersOnly": true,
+          "branchName": "version/v2_1_0",
+          "cmake": false
         }
       },
-      "version": "1.0.0"
+      "version": "2.1.0"
     },
     {
       "dependency": {
-        "id": "fmt",
-        "versionRange": "=11.0.2",
+        "id": "tinyxml2",
+        "versionRange": "=10.0.0",
         "additionalData": {
-          "headersOnly": true,
-          "branchName": "version/v11_0_2",
-          "compileOptions": {
-            "systemIncludes": [
-              "fmt/include/"
-            ],
-            "cppFlags": [
-              "-DFMT_HEADER_ONLY"
-            ]
-          }
+          "soLink": "https://github.com/MillzyDev/NDK-tinyxml2/releases/download/v10.0.0/libtinyxml2.so",
+          "debugSoLink": "https://github.com/MillzyDev/NDK-tinyxml2/releases/download/v10.0.0/debug_libtinyxml2.so",
+          "overrideSoName": "libtinyxml2.so",
+          "modLink": "https://github.com/MillzyDev/NDK-tinyxml2/releases/download/v10.0.0/tinyxml2.qmod",
+          "branchName": "version/v10_0_0",
+          "cmake": true
         }
       },
-      "version": "11.0.2"
+      "version": "10.0.0"
+    },
+    {
+      "dependency": {
+        "id": "config-utils",
+        "versionRange": "=2.0.3",
+        "additionalData": {
+          "headersOnly": true,
+          "soLink": "https://github.com/darknight1050/config-utils/releases/download/v2.0.3/libconfig-utils_test.so",
+          "overrideSoName": "libconfig-utils_test.so",
+          "branchName": "version/v2_0_3",
+          "cmake": true
+        }
+      },
+      "version": "2.0.3"
     },
     {
       "dependency": {
@@ -261,13 +296,16 @@
     },
     {
       "dependency": {
-        "id": "mod-scripts",
-        "versionRange": "=1.0.2",
+        "id": "scotland2",
+        "versionRange": "=0.1.6",
         "additionalData": {
-          "headersOnly": true
+          "soLink": "https://github.com/sc2ad/scotland2/releases/download/v0.1.6/libsl2.so",
+          "debugSoLink": "https://github.com/sc2ad/scotland2/releases/download/v0.1.6/debug_libsl2.so",
+          "overrideSoName": "libsl2.so",
+          "branchName": "version/v0_1_6"
         }
       },
-      "version": "1.0.2"
+      "version": "0.1.6"
     },
     {
       "dependency": {
@@ -281,55 +319,23 @@
           "branchName": "version/v0_25_0"
         }
       },
-      "version": "0.25.0"
+      "version": "1.2.2"
     },
     {
       "dependency": {
-        "id": "config-utils",
-        "versionRange": "=3.0.0",
+        "id": "libil2cpp",
+        "versionRange": "=0.4.0",
         "additionalData": {
           "headersOnly": true,
-          "overrideSoName": "libconfig-utils_test.so",
           "compileOptions": {
-            "cppFlags": [
-              "-DREFLECT_CPP_C_ARRAYS_OR_INHERITANCE"
+            "systemIncludes": [
+              "il2cpp/external/baselib/Include",
+              "il2cpp/external/baselib/Platforms/Android/Include"
             ]
-          },
-          "cmake": true
+          }
         }
       },
-      "version": "3.0.0"
-    },
-    {
-      "dependency": {
-        "id": "beatsaber-hook",
-        "versionRange": "=8.1.0",
-        "additionalData": {
-          "soLink": "https://github.com/QuestPackageManager/beatsaber-hook/releases/download/v8.1.0/libbeatsaber-hook.so",
-          "debugSoLink": "https://github.com/QuestPackageManager/beatsaber-hook/releases/download/v8.1.0/debug_libbeatsaber-hook.so",
-          "overrideSoName": "libbeatsaber-hook.so",
-          "modLink": "https://github.com/QuestPackageManager/beatsaber-hook/releases/download/v8.1.0/beatsaber-hook.qmod",
-          "branchName": "version/v8_1_0",
-          "compileOptions": {
-            "cppFlags": [
-              "-Wno-extra-qualification"
-            ]
-          },
-          "cmake": true
-        }
-      },
-      "version": "8.1.0"
-    },
-    {
-      "dependency": {
-        "id": "hollywood",
-        "versionRange": "=1.3.0",
-        "additionalData": {
-          "overrideSoName": "libhollywood.so",
-          "cmake": true
-        }
-      },
-      "version": "1.3.0"
+      "version": "0.4.0"
     }
   ]
 }
