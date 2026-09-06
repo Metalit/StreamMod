@@ -1,14 +1,17 @@
 #pragma once
 
-#if __has_include("bsml/shared/BSML.hpp")
-#include "HMUI/FlowCoordinator.hpp"
-#include "HMUI/InputFieldView.hpp"
-#include "HMUI/ViewController.hpp"
-#include "TMPro/TextMeshProUGUI.hpp"
+#include "main.hpp"
+
+#ifdef HAS_BSML
 #include "bsml/shared/BSML/Components/Settings/IncrementSetting.hpp"
 #include "bsml/shared/BSML/Components/Settings/SliderSetting.hpp"
 #include "bsml/shared/BSML/Components/Settings/ToggleSetting.hpp"
 #include "custom-types/shared/macros.hpp"
+
+#include "HMUI/FlowCoordinator.hpp"
+#include "HMUI/InputFieldView.hpp"
+#include "HMUI/ViewController.hpp"
+#include "TMPro/TextMeshProUGUI.hpp"
 
 DECLARE_CLASS_CODEGEN(StreamMod, MainSettings, HMUI::ViewController) {
     DECLARE_DEFAULT_CTOR();
@@ -86,5 +89,5 @@ DECLARE_CLASS_CODEGEN(StreamMod, Settings, HMUI::FlowCoordinator) {
 
 void UpdateSettings();
 #else
-inline void UpdateMenu() {}
+inline void UpdateSettings() {}
 #endif

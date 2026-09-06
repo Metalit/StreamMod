@@ -5,7 +5,7 @@
   "author": "Metalit",
   "version": "${version}",
   "packageId": "com.beatgames.beatsaber",
-  "packageVersion": "1.44.3_23042",
+  "packageVersion": "1.45.0_26420",
   "description": "Stream directly from your quest!",
   "dependencies": [],
   "lateModFiles": [

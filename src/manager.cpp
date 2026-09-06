@@ -5,6 +5,7 @@
 #include "fpfc.hpp"
 #include "main.hpp"
 #include "math.hpp"
+#include "settings.hpp"
 #include "socket.hpp"
 #include "hollywood/shared/hollywood.hpp"
 #include "metacore-bs/shared/input.hpp"
@@ -20,18 +21,11 @@
 #include "UnityEngine/StereoTargetEyeMask.hpp"
 #include "UnityEngine/Time.hpp"
 #include "UnityEngine/Transform.hpp"
-#include "audio.hpp"
+
+#ifdef HAS_CAMERA_UTILS
 #include "camera-utils/shared/CamerasManager.hpp"
 #include "camera-utils/shared/VisibilityLayer.hpp"
-#include "config.hpp"
-#include "fpfc.hpp"
-#include "hollywood/shared/hollywood.hpp"
-#include "main.hpp"
-#include "math.hpp"
-#include "metacore/shared/input.hpp"
-#include "metacore/shared/unity.hpp"
-#include "settings.hpp"
-#include "socket.hpp"
+#endif
 
 static bool initialized = false;
 static int sampleRate = -1;
@@ -131,7 +125,9 @@ static void MakeCamera(UnityEngine::Camera* main) {
     cameraStream = camera->gameObject->AddComponent<Hollywood::CameraCapture*>();
     cameraStream->onOutputUnit = SendVideoFrame;
 
+#ifdef HAS_CAMERA_UTILS
     CameraUtils::CamerasManager::RegisterDesktopCamera(camera);
+#endif
 
     UpdateCamera();
     camera->gameObject->active = true;
@@ -195,6 +191,7 @@ static void UpdateCamera() {
         rotationOffset = UnityEngine::Quaternion::Euler(getConfig().CameraRot.GetValue());
         cameraStream->transform->SetPositionAndRotation(positionOffset, rotationOffset);
     }
+#ifdef HAS_CAMERA_UTILS
     int mask = camera->cullingMask;
     mask = ApplyEnumMask(mask, getConfig().NoteVisibility.GetValue(), CameraUtils::VL_Note, CameraUtils::VL_NoteDebris);
     // VL_FixMRAlpha is also used for wall cores in Camera2
@@ -204,6 +201,7 @@ static void UpdateCamera() {
     mask = ApplyBoolMask(mask, getConfig().UIVisibility.GetValue(), CameraUtils::VL_UI);
     mask = ApplyBoolMask(mask, getConfig().CutParticleVisibility.GetValue(), CameraUtils::VL_CutEffectParticles);
     camera->cullingMask = mask;
+#endif
     camera->fieldOfView = getConfig().FOV.GetValue();
     camera->orthographic = getConfig().Orthographic.GetValue();
 }

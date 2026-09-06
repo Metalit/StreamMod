@@ -1,18 +1,19 @@
 #include "settings.hpp"
 
-#if __has_include("bsml/shared/BSML.hpp")
+#ifdef HAS_BSML
+#include "config.hpp"
+#include "main.hpp"
+#include "manager.hpp"
+#include "socket.hpp"
+#include "bsml/shared/BSML-Lite.hpp"
+#include "bsml/shared/Helpers/creation.hpp"
+#include "metacore-bs/shared/ui.hpp"
+
 #include "HMUI/Touchable.hpp"
 #include "System/Net/Dns.hpp"
 #include "System/Net/IPAddress.hpp"
 #include "System/Net/IPHostEntry.hpp"
 #include "System/Net/Sockets/AddressFamily.hpp"
-#include "bsml/shared/BSML-Lite.hpp"
-#include "bsml/shared/Helpers/creation.hpp"
-#include "config.hpp"
-#include "main.hpp"
-#include "manager.hpp"
-#include "metacore/shared/ui.hpp"
-#include "socket.hpp"
 
 DEFINE_TYPE(StreamMod, MainSettings);
 DEFINE_TYPE(StreamMod, VisibilityAudioSettings);

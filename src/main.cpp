@@ -19,7 +19,7 @@
 #include "UnityEngine/SceneManagement/Scene.hpp"
 #include "UnityEngine/SceneManagement/SceneManager.hpp"
 
-#if __has_include("bsml/shared/BSML.hpp")
+#ifdef HAS_BSML
 #include "bsml/shared/BSML.hpp"
 #endif
 
@@ -67,7 +67,7 @@ extern "C" void setup(CModInfo* info) {
 extern "C" void late_load() {
     custom_types::Register::AutoRegister();
 
-#if __has_include("bsml/shared/BSML.hpp")
+#ifdef HAS_BSML
     BSML::Register::RegisterSettingsMenu<StreamMod::Settings*>("Stream Mod");
     BSML::Events::onGameDidRestart.addCallback(&Manager::Invalidate);
 #endif

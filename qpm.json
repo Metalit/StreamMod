@@ -73,7 +73,7 @@
     },
     {
       "id": "bs-cordl",
-      "versionRange": "^4403.0.0",
+      "versionRange": "^4500.0.0",
       "additionalData": {}
     },
     {
@@ -104,11 +104,6 @@
     {
       "id": "reflectcpp",
       "versionRange": "^0.25.0",
-      "additionalData": {}
-    },
-    {
-      "id": "camera-utils",
-      "versionRange": "^1.1.11",
       "additionalData": {}
     }
   ]

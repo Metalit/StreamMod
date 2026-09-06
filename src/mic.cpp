@@ -31,12 +31,12 @@ static int GetMicrophoneDeviceIDFromName(StringW name) {
     return icall(name);
 }
 
-// static std::pair<int, int> GetDeviceCaps(int deviceId) {
-//     static auto icall = il2cpp_utils::resolve_icall<void, int, ByRef<int>, ByRef<int>>("UnityEngine.Microphone::GetDeviceCaps").value();
-//     int min, max;
-//     icall(deviceId, byref(min), byref(max));
-//     return {min, max};
-// }
+static std::pair<int, int> GetDeviceCaps(int deviceId) {
+    static auto icall = i2c::resolve_icall<void, int, by_ref<int>, by_ref<int>>("UnityEngine.Microphone::GetDeviceCaps").value();
+    int min, max;
+    icall(deviceId, by_ref(min), by_ref(max));
+    return {min, max};
+}
 
 static AudioClip* StartRecord(int deviceId, bool loop, float lengthSec, int frequency) {
     static auto icall = i2c::resolve_icall<AudioClip*, int, bool, float, int>("UnityEngine.Microphone::StartRecord").value();
@@ -49,7 +49,7 @@ static void EndRecord(int deviceId) {
 }
 
 static int GetRecordPosition(int deviceId) {
-    static auto icall = il2cpp_utils::resolve_icall<int, int>("UnityEngine.Microphone::GetRecordPosition");
+    static auto icall = i2c::resolve_icall<int, int>("UnityEngine.Microphone::GetRecordPosition").value();
     return icall(deviceId);
 }
 
