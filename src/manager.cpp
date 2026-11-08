@@ -449,13 +449,8 @@ void Manager::RestartCapture() {
     }
     logger.info("refreshing capture");
     cameraStream->Stop();
-    cameraStream->Init(
-        getConfig().Width.GetValue(),
-        getConfig().Height.GetValue(),
-        getConfig().FPS.GetValue(),
-        getConfig().Bitrate.GetValue() * 1000,
-        getConfig().FOV.GetValue()
-    );
+    cameraStream->Init(getConfig().Width.GetValue(), getConfig().Height.GetValue(), getConfig().FPS.GetValue(), getConfig().FOV.GetValue());
+    cameraStream->StartEncoder(getConfig().Bitrate.GetValue() * 1000);
     if (!audioStream)
         RefreshAudio();
     FPFC::GetControllers();
