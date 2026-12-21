@@ -7,9 +7,9 @@
 #include "math.hpp"
 #include "settings.hpp"
 #include "socket.hpp"
-#include "hollywood/shared/hollywood.hpp"
-#include "metacore-bs/shared/input.hpp"
-#include "metacore/shared/unity.hpp"
+#include "hollywood/hollywood.hpp"
+#include "metacore-bs/input.hpp"
+#include "metacore/unity.hpp"
 
 #include "GlobalNamespace/MainCamera.hpp"
 #include "GlobalNamespace/MainCameraCullingMask.hpp"
@@ -23,8 +23,8 @@
 #include "UnityEngine/Transform.hpp"
 
 #ifdef HAS_CAMERA_UTILS
-#include "camera-utils/shared/CamerasManager.hpp"
-#include "camera-utils/shared/VisibilityLayer.hpp"
+#include "camera-utils/CamerasManager.hpp"
+#include "camera-utils/VisibilityLayer.hpp"
 #endif
 
 static bool initialized = false;

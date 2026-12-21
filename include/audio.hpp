@@ -1,8 +1,8 @@
 #pragma once
 
 #include "mic.hpp"
-#include "custom-types/shared/macros.hpp"
-#include "hollywood/shared/limiter.hpp"
+#include "custom-types/macros.hpp"
+#include "hollywood/limiter.hpp"
 
 #include "UnityEngine/MonoBehaviour.hpp"
 

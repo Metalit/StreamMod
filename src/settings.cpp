@@ -5,9 +5,9 @@
 #include "main.hpp"
 #include "manager.hpp"
 #include "socket.hpp"
-#include "bsml/shared/BSML-Lite.hpp"
-#include "bsml/shared/Helpers/creation.hpp"
-#include "metacore-bs/shared/ui.hpp"
+#include "bsml/BSML-Lite.hpp"
+#include "bsml/Helpers/creation.hpp"
+#include "metacore-bs/ui.hpp"
 
 #include "HMUI/Touchable.hpp"
 #include "System/Net/Dns.hpp"
@@ -37,13 +37,13 @@ static inline T* LazyCreate(T*& instance, char const* name) {
 }
 
 template <class O, class T>
-static void AddHoverHint(O const& object, ConfigUtils::ConfigValue<T>& configValue) {
+static void AddHoverHint(O const& object, T& configValue) {
     if (!configValue.GetHoverHint().empty())
         BSML::Lite::AddHoverHint(object, configValue.GetHoverHint());
 }
 
 static BSML::ToggleSetting*
-AddConfigValueToggle(BSML::Lite::TransformWrapper const& parent, ConfigUtils::ConfigValue<bool>& configValue, function_ptr_t<void, void*> update) {
+AddConfigValueToggle(BSML::Lite::TransformWrapper const& parent, ConfigUtils::ValueOf<bool> auto& configValue, function_ptr_t<void, void*> update) {
     auto object = BSML::Lite::CreateToggle(parent, configValue.GetName(), configValue.GetValue(), [&configValue, update](bool value) {
         configValue.SetValue(value);
         update(nullptr);
@@ -71,7 +71,7 @@ static BSML::IncrementSetting* CreateEnumIncrement(
 
 static BSML::IncrementSetting* AddConfigValueIncrementEnum(
     BSML::Lite::TransformWrapper const& parent,
-    ConfigUtils::ConfigValue<int>& configValue,
+    ConfigUtils::ValueOf<int> auto& configValue,
     std::vector<std::string> const& enumStrings,
     function_ptr_t<void, void*> update
 ) {
@@ -85,7 +85,7 @@ static BSML::IncrementSetting* AddConfigValueIncrementEnum(
 
 static BSML::IncrementSetting* AddConfigValueIncrementFloat(
     BSML::Lite::TransformWrapper const& parent,
-    ConfigUtils::ConfigValue<float>& configValue,
+    ConfigUtils::ValueOf<float> auto& configValue,
     int decimals,
     float increment,
     float min,
@@ -104,10 +104,10 @@ static BSML::IncrementSetting* AddConfigValueIncrementFloat(
 }
 
 template <class V>
-requires(std::is_convertible_v<V, float>)
+requires(ConfigUtils::IsValue<V> && std::is_convertible_v<typename std::remove_cvref_t<V>::ReflectionType, float>)
 static BSML::SliderSetting* AddConfigValueSliderIncrement(
     BSML::Lite::TransformWrapper const& parent,
-    ConfigUtils::ConfigValue<V>& configValue,
+    V& configValue,
     float increment,
     float min,
     float max,
@@ -126,7 +126,7 @@ static BSML::SliderSetting* AddConfigValueSliderIncrement(
 
 inline std::array<BSML::IncrementSetting*, 3> AddConfigValueIncrementVector3(
     BSML::Lite::TransformWrapper const& parent,
-    ConfigUtils::ConfigValue<UnityEngine::Vector3>& configValue,
+    ConfigUtils::ValueOf<UnityEngine::Vector3> auto& configValue,
     int decimals,
     float increment,
     float bigIncrement,

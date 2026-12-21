@@ -1,0 +1,110 @@
+{
+  "$schema": "https://raw.githubusercontent.com/QuestPackageManager/QPM.Package/refs/heads/main/qpm.schema.json",
+  "configVersion": "2.0.0",
+  "id": "stream-mod",
+  "version": "0.1.0",
+  "additionalData": {
+    "description": "Stream directly from your quest!",
+    "author": "Metalit",
+    "license": "MIT",
+    "url": "https://github.com/Metalit/StreamMod"
+  },
+  "workspace": {
+    "scripts": {
+      "build": [
+        "python ./extern/includes/mod-scripts/build.py $0:?"
+      ],
+      "copy": [
+        "python ./extern/includes/mod-scripts/cpy.py $0:?"
+      ],
+      "debug": [
+        "python ./extern/includes/mod-scripts/debug.py $0:?"
+      ],
+      "log": [
+        "python ./extern/includes/mod-scripts/log.py $0:?"
+      ],
+      "profile": [
+        "python ./extern/includes/mod-scripts/profile.py $0:?"
+      ],
+      "restart": [
+        "python ./extern/includes/mod-scripts/restart.py $0:?"
+      ]
+    },
+    "ndk": "^30.0.16248370",
+    "outBinaries": [
+      "build/libstream-mod.so"
+    ],
+    "toolchainOut": "toolchain.json"
+  },
+  "qmod": {
+    "output": "./BeatStreamer.qmod",
+    "template": "mod.template.json",
+    "searchDirs": [
+      "./build",
+      "./extern/libs"
+    ],
+    "includeFiles": [],
+    "id": "stream-mod"
+  },
+  "dependencies": {
+    "beatsaber-hook": {
+      "versionRange": "^10.0.0",
+      "qmod": "required"
+    },
+    "bs-cordl": {
+      "versionRange": "^4700.0.0",
+      "qmod": "none"
+    },
+    "config-utils": {
+      "versionRange": "^3.2.0",
+      "qmod": "required"
+    },
+    "custom-types": {
+      "versionRange": "^1.1.0",
+      "qmod": "required"
+    },
+    "flamingo": {
+      "versionRange": "^1.3.3",
+      "qmod": "required"
+    },
+    "hollywood": {
+      "versionRange": "^1.3.0",
+      "qmod": "required"
+    },
+    "metacore": {
+      "versionRange": "^2.0.7",
+      "qmod": "required"
+    },
+    "metacore-bs": {
+      "versionRange": "^1.1.1",
+      "qmod": "required"
+    },
+    "mod-scripts": {
+      "versionRange": "^1.1.0",
+      "qmod": "required"
+    },
+    "paper2_scotland2": {
+      "versionRange": "^4.8.1",
+      "qmod": "required"
+    },
+    "reflectcpp": {
+      "versionRange": "^0.27.1",
+      "qmod": "required"
+    },
+    "scotland2": {
+      "versionRange": "^0.1.10",
+      "qmod": "none"
+    },
+    "tinyxml2": {
+      "versionRange": "^10.0.0",
+      "qmod": "required"
+    },
+    "bsml": {
+      "versionRange": "^0.7.0",
+      "qmod": "required"
+    }
+  },
+  "devDependencies": {},
+  "dependenciesDirectory": "extern",
+  "sharedDirectory": "shared"
+}

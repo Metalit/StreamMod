@@ -5,11 +5,11 @@
 #include "hooks.hpp"
 #include "manager.hpp"
 #include "settings.hpp"
-#include "custom-types/shared/delegate.hpp"
-#include "custom-types/shared/register.hpp"
-#include "hollywood/shared/hollywood.hpp"
-#include "metacore/shared/delegates.hpp"
-#include "metacore/shared/unity.hpp"
+#include "custom-types/delegate.hpp"
+#include "custom-types/register.hpp"
+#include "hollywood/hollywood.hpp"
+#include "metacore/delegates.hpp"
+#include "metacore/unity.hpp"
 
 #include "GlobalNamespace/DeactivateVRControllersOnFocusCapture.hpp"
 #include "GlobalNamespace/MainCamera.hpp"
@@ -20,7 +20,7 @@
 #include "UnityEngine/SceneManagement/SceneManager.hpp"
 
 #ifdef HAS_BSML
-#include "bsml/shared/BSML.hpp"
+#include "bsml/BSML.hpp"
 #endif
 
 MAKE_AUTO_HOOK_MATCH(MainCamera_Awake, &GlobalNamespace::MainCamera::Awake, void, GlobalNamespace::MainCamera* self) {
@@ -69,7 +69,7 @@ extern "C" void late_load() {
 
 #ifdef HAS_BSML
     BSML::Register::RegisterSettingsMenu<StreamMod::Settings*>("Stream Mod");
-    BSML::Events::onGameDidRestart.addCallback(&Manager::Invalidate);
+    BSML::Events::onGameDidRestart += Manager::Invalidate;
 #endif
 
     namespace Scenes = UnityEngine::SceneManagement;

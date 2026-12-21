@@ -3,10 +3,10 @@
 #include "main.hpp"
 
 #ifdef HAS_BSML
-#include "bsml/shared/BSML/Components/Settings/IncrementSetting.hpp"
-#include "bsml/shared/BSML/Components/Settings/SliderSetting.hpp"
-#include "bsml/shared/BSML/Components/Settings/ToggleSetting.hpp"
-#include "custom-types/shared/macros.hpp"
+#include "bsml/BSML/Components/Settings/IncrementSetting.hpp"
+#include "bsml/BSML/Components/Settings/SliderSetting.hpp"
+#include "bsml/BSML/Components/Settings/ToggleSetting.hpp"
+#include "custom-types/macros.hpp"
 
 #include "HMUI/FlowCoordinator.hpp"
 #include "HMUI/InputFieldView.hpp"

@@ -4,7 +4,7 @@
 #include "hooks.hpp"
 #include "main.hpp"
 #include "manager.hpp"
-#include "metacore-bs/shared/input.hpp"
+#include "metacore-bs/input.hpp"
 
 #include "GlobalNamespace/FirstPersonFlyingController.hpp"
 #include "GlobalNamespace/PauseController.hpp"
