@@ -136,8 +136,8 @@ class InputManager {
   unbind?: () => void;
 
   next: Partial<ProtoInput> = {};
-  looping?: NodeJS.Timeout;
-  // looping?: number;
+  // looping?: NodeJS.Timeout;
+  looping?: number;
 
   timeout = 1000 / 60;
   send?: (value: Partial<ProtoInput>) => void;
@@ -152,8 +152,12 @@ const inputManager = new InputManager();
 let canvas: HTMLCanvasElement | undefined;
 
 function Stream() {
-  const { width, height, fps, fpfc } = useOptions();
+  const { videoSettings, cameraSettings } = useOptions();
   const { ON_MESSAGE, ON_DISCONNECT, send } = useSocket();
+
+  const width = () => videoSettings()?.horizontal;
+  const height = () => videoSettings()?.vertical;
+  const fpfc = () => cameraSettings()?.position?.cameraMode == 2;
 
   const [latency, setLatency] = createSignal(0);
   audioManager.reportLatency = setLatency;
@@ -187,7 +191,7 @@ function Stream() {
   createEffect(() => {
     decoder.postMessage({
       type: "params",
-      val: { width: width(), height: height(), fps: fps() },
+      val: { width: width(), height: height(), fps: cameraSettings()?.fps },
     });
   });
 
@@ -202,15 +206,20 @@ function Stream() {
   });
 
   ON_MESSAGE.addListener((packet) => {
-    if (packet.$case === "videoFrame")
-      decoder.postMessage({ type: "data", val: packet.value.data });
-    else if (packet.$case === "audioFrame") {
-      audioManager.config(
-        packet.value.sampleRate,
-        packet.value.channels,
-        fpfc() ? 0.2 : 2
-      );
-      audioManager.queue(new Float32Array(packet.value.data));
+    switch (packet.$case) {
+      case "videoFrame":
+        decoder.postMessage({ type: "data", val: packet.value.data });
+        break;
+      case "audioFrame":
+        audioManager.queue(new Float32Array(packet.value.data));
+        break;
+      case "audioConfig":
+        audioManager.config(
+          packet.value.sampleRate,
+          packet.value.channels,
+          fpfc() ? 0.2 : 2,
+        );
+        break;
     }
   });
 
@@ -257,8 +266,8 @@ function ConnectMenu() {
           {currentConnection()
             ? "Disconnect"
             : connection()
-            ? "Reconnect"
-            : "Connect"}
+              ? "Reconnect"
+              : "Connect"}
         </Button>
       </PopoverContent>
     </Popover>

@@ -15,14 +15,15 @@ import {
   PopoverTrigger,
 } from "./components/ui/popover";
 import { Separator } from "./components/ui/separator";
+import { Select, Slider, Spinner } from "./ui";
+import { useSocket } from "./Socket";
+import { AudioSettings, CameraSettings, VideoSettings } from "./proto/stream";
 import {
   Switch,
   SwitchControl,
   SwitchLabel,
   SwitchThumb,
 } from "./components/ui/switch";
-import { Select, Slider, Spinner } from "./ui";
-import { useSocket } from "./Socket";
 
 const resolutions = {
   "720p": [1280, 720],
@@ -30,100 +31,74 @@ const resolutions = {
   "1440p": [2560, 1440],
 } as const;
 
+const cameraModes = ["Smooth", "Third Person", "FPFC"];
 const micMixModes = ["Combine", "Duck", "Add"];
 
 function makeOptionsContext() {
   const { send, ON_DISCONNECT, ON_MESSAGE } = useSocket();
 
-  // default aspect ratio
-  const [width, setWidth] = createSignal(16);
-  const [height, setHeight] = createSignal(9);
-  const [bitrate, setBitrate] = createSignal(0);
-  const [fps, setFps] = createSignal(0);
-  const [fov, setFov] = createSignal(0);
-  const [smoothness, setSmoothness] = createSignal(0);
-  const [mic, setMic] = createSignal(false);
-  const [fpfc, setFpfc] = createSignal(false);
-  const [gameVolume, setGameVolume] = createSignal(0);
-  const [micVolume, setMicVolume] = createSignal(0);
-  const [micThreshold, setMicThreshold] = createSignal(0);
-  const [micMix, setMicMix] = createSignal(0);
-
-  const [hasSettings, setHasSettings] = createSignal(false);
+  const [videoSettings, setVideoSettings] = createSignal<VideoSettings>();
+  const [audioSettings, setAudioSettings] = createSignal<AudioSettings>();
+  const [cameraSettings, setCameraSettings] = createSignal<CameraSettings>();
 
   ON_MESSAGE.addListener((message) => {
-    if (message.$case !== "settings") return;
-    const settings = message.value;
+    switch (message.$case) {
+      case "videoSettings":
+        setVideoSettings(message.value);
+        break;
+      case "audioSettings":
+        setAudioSettings(message.value);
+        break;
+      case "cameraSettings":
+        setCameraSettings(message.value);
+        break;
+    }
+  });
 
-    console.log("got settings", settings);
-
+  ON_DISCONNECT.addListener(() =>
     batch(() => {
-      setWidth(settings.horizontal);
-      setHeight(settings.vertical);
-      setBitrate(settings.bitrate);
-      setFps(settings.fps);
-      setFov(settings.fov);
-      setSmoothness(settings.smoothness);
-      setMic(settings.mic);
-      setFpfc(settings.fpfc);
-      setGameVolume(settings.gameVolume);
-      setMicVolume(settings.micVolume);
-      setMicThreshold(settings.micThreshold);
-      setMicMix(settings.micMix);
+      setVideoSettings(undefined);
+      setAudioSettings(undefined);
+      setCameraSettings(undefined);
+    }),
+  );
 
-      setHasSettings(true);
-    });
-  });
-
-  ON_DISCONNECT.addListener(() => setHasSettings(false));
-
-  createEffect(() => {
-    if (hasSettings())
+  const sendVideoSettings = () => {
+    const settings = videoSettings();
+    if (settings)
       send({
-        $case: "settings",
-        value: {
-          horizontal: width(),
-          vertical: height(),
-          bitrate: bitrate(),
-          fps: fps(),
-          fov: fov(),
-          smoothness: smoothness(),
-          mic: mic(),
-          fpfc: fpfc(),
-          gameVolume: gameVolume(),
-          micVolume: micVolume(),
-          micThreshold: micThreshold(),
-          micMix: micMix(),
-        },
+        $case: "videoSettings",
+        value: settings,
       });
-  });
+  };
+  const sendAudioSettings = () => {
+    const settings = audioSettings();
+    if (settings)
+      send({
+        $case: "audioSettings",
+        value: settings,
+      });
+  };
+  const sendCameraSettings = () => {
+    const settings = cameraSettings();
+    if (settings)
+      send({
+        $case: "cameraSettings",
+        value: settings,
+      });
+  };
+
+  createEffect(sendVideoSettings);
+  createEffect(sendAudioSettings);
+  createEffect(sendCameraSettings);
 
   return {
-    width,
-    setWidth,
-    height,
-    setHeight,
-    bitrate,
-    setBitrate,
-    fps,
-    setFps,
-    fov,
-    setFov,
-    smoothness,
-    setSmoothness,
-    mic,
-    setMic,
-    fpfc,
-    setFpfc,
-    gameVolume,
-    setGameVolume,
-    micVolume,
-    setMicVolume,
-    micThreshold,
-    setMicThreshold,
-    micMix,
-    setMicMix,
-    hasSettings,
+    videoSettings,
+    setVideoSettings,
+    audioSettings,
+    setAudioSettings,
+    cameraSettings,
+    setCameraSettings,
   };
 }
 
@@ -141,40 +116,48 @@ export function OptionsProvider(props: ParentProps) {
 
 export const useOptions = () => useContext(OptionsContext)!;
 
-export function OptionsMenu() {
+export function OptionsMenu(props: { disabled?: boolean }) {
   const [resolution, setResolution] = createSignal("");
 
   const {
-    width,
-    setWidth,
-    height,
-    setHeight,
-    bitrate,
-    setBitrate,
-    fps,
-    setFps,
-    fov,
-    setFov,
-    smoothness,
-    setSmoothness,
-    mic,
-    setMic,
-    fpfc,
-    setFpfc,
-    gameVolume,
-    setGameVolume,
-    micVolume,
-    setMicVolume,
-    micThreshold,
-    setMicThreshold,
-    micMix,
-    setMicMix,
-    hasSettings,
+    videoSettings,
+    setVideoSettings,
+    audioSettings,
+    setAudioSettings,
+    cameraSettings,
+    setCameraSettings,
   } = useOptions();
 
+  const hasSettings = () =>
+    !!videoSettings() && !!audioSettings() && !!cameraSettings();
+
+  const updateVideo = (
+    k: keyof VideoSettings,
+    value: VideoSettings[typeof k],
+  ) => setVideoSettings((v) => v && { ...v, [k]: value });
+
+  const updateAudio = (
+    k: keyof AudioSettings,
+    value: AudioSettings[typeof k],
+  ) => setAudioSettings((v) => v && { ...v, [k]: value });
+
+  const updateCamera = (
+    k: keyof CameraSettings,
+    value: CameraSettings[typeof k],
+  ) => setCameraSettings((v) => v && { ...v, [k]: value });
+
+  const updateCameraPosition = (
+    k: keyof NonNullable<CameraSettings["position"]>,
+    value: NonNullable<CameraSettings["position"]>[typeof k],
+  ) =>
+    setCameraSettings(
+      (v) =>
+        v && v.position && { ...v, position: { ...v.position, [k]: value } },
+    );
+
   createEffect(() => {
-    const currW = width();
-    const currH = height();
+    const currW = videoSettings()?.horizontal;
+    const currH = videoSettings()?.vertical;
     for (const [str, [w, h]] of Object.entries(resolutions)) {
       if (currW === w && currH === h) {
         setResolution(str);
@@ -187,19 +170,26 @@ export function OptionsMenu() {
     const str = resolution();
     if (!(str in resolutions)) return;
     const [w, h] = resolutions[str as keyof typeof resolutions];
-    batch(() => {
-      setWidth(w);
-      setHeight(h);
-    });
+    setVideoSettings((v) => v && { ...v, horizontal: w, vertical: h });
   });
 
-  const micMixString = () => micMixModes.at(micMix()) ?? "Invalid";
+  const camModeString = () =>
+    cameraModes.at(cameraSettings()?.position?.cameraMode ?? 0) ?? "Invalid";
+  const setCamModeString = (value: string) =>
+    updateCameraPosition("cameraMode", cameraModes.indexOf(value));
+
+  const micMixString = () =>
+    micMixModes.at(audioSettings()?.micMix ?? 0) ?? "Invalid";
   const setMicMixString = (value: string) =>
-    setMicMix(micMixModes.indexOf(value));
+    updateAudio("micMix", micMixModes.indexOf(value));
 
   return (
     <Popover placement="bottom-end">
-      <PopoverTrigger as={Button} class="w-10 p-1">
+      <PopoverTrigger
+        as={Button}
+        disabled={props.disabled || !hasSettings()}
+        class="w-10 p-1"
+      >
         <OptionsIcon />
       </PopoverTrigger>
       <PopoverContent class="w-56 flex flex-col gap-4">
@@ -219,8 +209,8 @@ export function OptionsMenu() {
           />
           <Slider
             name="Bitrate"
-            value={bitrate()}
-            onChange={setBitrate}
+            value={videoSettings()?.bitrate}
+            onChange={(v) => updateVideo("bitrate", v)}
             min={1000}
             max={20000}
             step={1000}
@@ -228,46 +218,49 @@ export function OptionsMenu() {
           />
           <Slider
             name="FPS"
-            value={fps()}
-            onChange={setFps}
+            value={cameraSettings()?.fps}
+            onChange={(v) => updateCamera("fps", v)}
             min={10}
             max={90}
             step={5}
           />
           <Slider
             name="FOV"
-            value={fov()}
-            onChange={setFov}
+            value={cameraSettings()?.fov}
+            onChange={(v) => updateCamera("fov", v)}
             min={50}
             max={100}
           />
           <Separator />
           <Slider
             name="Smoothness"
-            value={smoothness()}
-            onChange={setSmoothness}
+            value={cameraSettings()?.position?.smoothness}
+            onChange={(v) => updateCameraPosition("smoothness", v)}
             min={0}
             max={2}
             step={0.1}
             label={(val) => val.toFixed(1)}
           />
-          <Switch checked={mic()} onChange={setMic}>
+          <Switch
+            checked={audioSettings()?.mic}
+            onChange={(v) => updateAudio("mic", v)}
+          >
             <SwitchControl>
               <SwitchThumb />
             </SwitchControl>
             <SwitchLabel>Mic Audio</SwitchLabel>
           </Switch>
-          <Switch checked={fpfc()} onChange={setFpfc}>
-            <SwitchControl>
-              <SwitchThumb />
-            </SwitchControl>
-            <SwitchLabel>FPFC</SwitchLabel>
-          </Switch>
+          <Select
+            name="Camera Mode"
+            value={camModeString()}
+            onChange={setCamModeString}
+            options={cameraModes}
+          />
           <Separator />
           <Slider
             name="Game Volume"
-            value={gameVolume()}
-            onChange={setGameVolume}
+            value={audioSettings()?.gameVolume}
+            onChange={(v) => updateAudio("gameVolume", v)}
             min={0}
             max={2}
             step={0.1}
@@ -275,8 +268,8 @@ export function OptionsMenu() {
           />
           <Slider
             name="Mic Volume"
-            value={micVolume()}
-            onChange={setMicVolume}
+            value={audioSettings()?.micVolume}
+            onChange={(v) => updateAudio("micVolume", v)}
             min={0}
             max={2}
             step={0.1}
@@ -284,8 +277,8 @@ export function OptionsMenu() {
           />
           <Slider
             name="Mic Threshold"
-            value={micThreshold()}
-            onChange={setMicThreshold}
+            value={audioSettings()?.micThreshold}
+            onChange={(v) => updateAudio("micThreshold", v)}
             min={0}
             max={2}
             step={0.1}
