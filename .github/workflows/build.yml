@@ -1,14 +1,17 @@
 name: Build
 
-env:
-  module_id: streammod
-  qmodName: BeatStreamer
-
 on:
   workflow_dispatch:
   push:
     branches-ignore:
-      - 'version*'
+      - "version*"
+    paths-ignore:
+      - "**.md"
+      - "**.yml"
+      - ".clangd"
+      - ".clang-format"
+      - ".gitignore"
+      - "!.github/workflows/build.yml"
   pull_request:
 
 jobs:
@@ -16,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         name: Checkout
         with:
           submodules: true
@@ -37,58 +40,34 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cpm-packages-
 
-      - uses: seanmiddleditch/gha-setup-ninja@v3
-
-      - name: QPM Action
-        uses: Fernthedev/qpm-action@v1
+      - name: Setup QPM2
+        uses: Fernthedev/qpm-action@v2
         with:
-          workflow_token: ${{ secrets.GITHUB_TOKEN }}
-          resolve_ndk: true
           restore: true
+          resolve_ndk: true
           cache: true
 
-      - name: List Post Restore
+      - name: Build and create QMOD
         run: |
-          echo includes:
-          ls -la ${GITHUB_WORKSPACE}/extern/includes
-          echo libs:
-          ls -la ${GITHUB_WORKSPACE}/extern/libs
+          qpm2 qmod zip
 
-      - name: Build & create qmod
+      - name: Get output names
+        id: names
         run: |
-          cd ${GITHUB_WORKSPACE}
-          export VCPKG_ROOT=${VCPKG_INSTALLATION_ROOT}
-          qpm s qmod
-
-      - name: Get Library Name
-        id: libname
-        run: |
-          cd ./build/
-          pattern="lib${module_id}*.so"
+          pattern="*.qmod"
           files=( $pattern )
-          echo NAME="${files[0]}" >> $GITHUB_OUTPUT
-
-      - name: Rename debug
-        run: |
-          mv ./build/debug/${{ steps.libname.outputs.NAME }} ./build/debug/debug_${{ steps.libname.outputs.NAME }}
-
-      - name: Upload non-debug artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ steps.libname.outputs.NAME }}
-          path: ./build/${{ steps.libname.outputs.NAME }}
-          if-no-files-found: error
+          echo QMOD="${files[0]}" >> $GITHUB_OUTPUT
 
       - name: Upload debug artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: debug_${{ steps.libname.outputs.NAME }}
-          path: ./build/debug/debug_${{ steps.libname.outputs.NAME }}
+          name: debug
+          path: ./build/debug/
           if-no-files-found: error
 
-      - name: Upload qmod artifact
-        uses: actions/upload-artifact@v4
+      - name: Upload QMOD artifact
+        uses: actions/upload-artifact@v7
         with:
-          name: ${{ env.qmodName }}.qmod
-          path: ./${{ env.qmodName }}.qmod
+          name: ${{ steps.names.outputs.QMOD }}
+          path: ./${{ steps.names.outputs.QMOD }}
           if-no-files-found: error

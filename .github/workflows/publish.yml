@@ -1,25 +1,24 @@
 name: Publish
 
-env:
-  module_id: streammod
-  qmodName: BeatStreamer
-
 on:
   workflow_dispatch:
     inputs:
-      version:
-        description: 'Version to release (no v)'
+      release_version:
+        description: "Semver version to release"
         required: true
-      release_msg:
-        description: 'Message for release'
+      release_message:
+        description: "Message for release"
         required: true
+
+permissions:
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         name: Checkout
         with:
           submodules: true
@@ -40,50 +39,40 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cpm-packages-
 
-      - uses: seanmiddleditch/gha-setup-ninja@v3
-
-      - name: QPM Action
-        uses: Fernthedev/qpm-action@v1
+      - name: Setup QPM2
+        uses: Fernthedev/qpm-action@v2
         with:
-          workflow_token: ${{ secrets.GITHUB_TOKEN }}
-          resolve_ndk: true
           restore: true
+          resolve_ndk: true
           cache: true
 
-      - name: List Post Restore
-        run: |
-          echo includes:
-          ls -la ${GITHUB_WORKSPACE}/extern/includes
-          echo libs:
-          ls -la ${GITHUB_WORKSPACE}/extern/libs
+          version: ${{ inputs.release_version }}
 
-      - name: Build & create qmod
+      - name: Build and create QMOD
         run: |
-          cd ${GITHUB_WORKSPACE}
-          export VCPKG_ROOT=${VCPKG_INSTALLATION_ROOT}
-          qpm s qmod
+          qpm2 qmod zip
 
-      - name: Get Library Name
-        id: libname
+      - name: Get output names
+        id: names
         run: |
-          cd ./build/
-          pattern="lib${module_id}*.so"
+          pattern="*.qmod"
           files=( $pattern )
-          echo NAME="${files[0]}" >> $GITHUB_OUTPUT
+          echo QMOD="${files[0]}" >> $GITHUB_OUTPUT
+          cd build/debug
+          pattern="*.so"
+          files=( $pattern )
+          echo LIB="${files[0]}" >> $GITHUB_OUTPUT
+          mv ${files[0]} debug_${files[0]}
 
-      - name: Rename debug
-        run: |
-          mv ./build/debug/${{ steps.libname.outputs.NAME }} ./build/debug/debug_${{ steps.libname.outputs.NAME }}
-
-      - name: Upload to Release
-        id: upload_file_release
-        uses: softprops/action-gh-release@v0.1.12
+      - name: Create release
+        uses: softprops/action-gh-release@v3.0.5
         with:
-          name: ${{ github.event.inputs.release_msg }}
-          tag_name: v${{ github.event.inputs.version }}
+          name: ${{ inputs.release_message }}
+          tag_name: v${{ inputs.release_version }}
+          target_commitish: ${{ github.sha }}
+
           files: |
-            ./build/${{ steps.libname.outputs.NAME }}
-            ./build/debug/debug_${{ steps.libname.outputs.NAME }}
-            ./${{ env.qmodName }}.qmod
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            ${{ steps.names.outputs.QMOD }}
+            build/${{ steps.names.outputs.LIB }}
+            build/debug/*
+          fail_on_unmatched_files: true
