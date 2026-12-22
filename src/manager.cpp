@@ -456,6 +456,7 @@ void Manager::RestartCapture() {
     FPFC::GetControllers();
     waiting = false;
     capturing = true;
+    Hollywood::SetScreenOn(true);
 }
 
 void Manager::StopCapture() {
@@ -466,4 +467,5 @@ void Manager::StopCapture() {
     FPFC::ReleaseControllers();
     waiting = false;
     capturing = false;
+    Hollywood::SetScreenOn(false);
 }
