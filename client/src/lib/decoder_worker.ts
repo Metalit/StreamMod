@@ -102,11 +102,12 @@ self.onmessage = (event: MessageEvent) => {
       break;
     case "params":
       currentFps = data.val.fps;
-      if (canvas) {
+      if (
+        canvas &&
+        (data.val.width != canvas.width || data.val.height != canvas.height)
+      ) {
         canvas.width = data.val.width;
         canvas.height = data.val.height;
-        canvasContext = canvas.getContext("2d")!;
-        flush();
       }
       break;
     case "latency":

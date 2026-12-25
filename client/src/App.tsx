@@ -1,4 +1,11 @@
-import { Show, createEffect, createSignal, onCleanup, onMount } from "solid-js";
+import {
+  Show,
+  createEffect,
+  createSignal,
+  on,
+  onCleanup,
+  onMount,
+} from "solid-js";
 import { Button } from "./components/ui/button";
 import "./App.css";
 import {
@@ -198,6 +205,12 @@ function Stream() {
     const offscreen = canvas!.transferControlToOffscreen();
     decoder.postMessage({ type: "context", val: offscreen }, [offscreen]);
   });
+
+  createEffect(
+    on(videoSettings, () => {
+      decoder.postMessage({ type: "flush" });
+    }),
+  );
 
   ON_DISCONNECT.addListener(() => {
     audioManager.close();
