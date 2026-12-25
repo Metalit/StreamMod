@@ -136,8 +136,7 @@ class InputManager {
   unbind?: () => void;
 
   next: Partial<ProtoInput> = {};
-  // looping?: NodeJS.Timeout;
-  looping?: number;
+  looping?: ReturnType<typeof setTimeout>;
 
   timeout = 1000 / 60;
   send?: (value: Partial<ProtoInput>) => void;
