@@ -202,7 +202,8 @@ static void UpdateCamera() {
     mask = ApplyBoolMask(mask, getConfig().CutParticleVisibility.GetValue(), CameraUtils::VL_CutEffectParticles);
     camera->cullingMask = mask;
 #endif
-    camera->fieldOfView = getConfig().FOV.GetValue();
+    cameraStream->UpdateFPS(getConfig().FPS.GetValue());
+    cameraStream->UpdateFOV(getConfig().FOV.GetValue());
     camera->orthographic = getConfig().Orthographic.GetValue();
 }
 
