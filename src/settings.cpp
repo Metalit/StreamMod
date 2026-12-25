@@ -409,9 +409,12 @@ void Settings::BackButtonWasPressed(HMUI::ViewController* topViewController) {
 }
 
 void Settings::UpdateMenus() {
-    MainSettings::GetInstance()->UpdateMenu();
-    VisibilityAudioSettings::GetInstance()->UpdateMenu();
-    PositionSettings::GetInstance()->UpdateMenu();
+    if (MainSettings::instance)
+        MainSettings::instance->UpdateMenu();
+    if (VisibilityAudioSettings::instance)
+        VisibilityAudioSettings::instance->UpdateMenu();
+    if (PositionSettings::instance)
+        PositionSettings::instance->UpdateMenu();
 }
 
 void UpdateSettings() {

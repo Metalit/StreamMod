@@ -32,6 +32,7 @@ DECLARE_CLASS_CODEGEN(StreamMod, MainSettings, HMUI::ViewController) {
     BSML::ToggleSetting* orthographic;
 
     static MainSettings* instance;
+    friend class Settings;
 };
 
 DECLARE_CLASS_CODEGEN(StreamMod, VisibilityAudioSettings, HMUI::ViewController) {
@@ -56,6 +57,7 @@ DECLARE_CLASS_CODEGEN(StreamMod, VisibilityAudioSettings, HMUI::ViewController) 
     BSML::ToggleSetting* cutParticleVis;
 
     static VisibilityAudioSettings* instance;
+    friend class Settings;
 };
 
 DECLARE_CLASS_CODEGEN(StreamMod, PositionSettings, HMUI::ViewController) {
@@ -76,6 +78,7 @@ DECLARE_CLASS_CODEGEN(StreamMod, PositionSettings, HMUI::ViewController) {
     std::array<BSML::IncrementSetting*, 3> rotation;
 
     static PositionSettings* instance;
+    friend class Settings;
 };
 
 DECLARE_CLASS_CODEGEN(StreamMod, Settings, HMUI::FlowCoordinator) {
