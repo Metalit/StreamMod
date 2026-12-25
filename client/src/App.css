@@ -24,8 +24,10 @@ div[role="group"]:has(input[role="switch"]) {
 
 .solidjs-spinner-material {
   --spinner-color: black;
+  --spinner-color-inv: white;
   .dark &,
   [data-kb-theme="dark"] & {
     --spinner-color: white;
+    --spinner-color-inv: black;
   }
 }

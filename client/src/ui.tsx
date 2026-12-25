@@ -104,8 +104,12 @@ export function Select(props: {
   );
 }
 
-export function Spinner(props: { size: number }) {
+export function Spinner(props: { size: number; invert: boolean }) {
   return (
-    <BasicSpinner radius={props.size * 4} stroke={3} color="var(--spinner-color)" />
+    <BasicSpinner
+      radius={props.size * 4}
+      stroke={3}
+      color={`var(--spinner-color${props.invert ? "-inv" : ""})`}
+    />
   );
 }

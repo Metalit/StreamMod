@@ -41,6 +41,7 @@ function makeSocketContext() {
 
   const [currentIp, setCurrentIp] = createSignal<string>();
   const [currentPort, setCurrentPort] = createSignal<string>();
+  const [connected, setConnected] = createSignal(false);
 
   const ON_CONNECT = new EventListener<void>();
   const ON_DISCONNECT = new EventListener<void>();
@@ -83,15 +84,16 @@ function makeSocketContext() {
   };
 
   const send = <I extends Exact<DeepPartial<PacketWrapper["Packet"]>, I>>(
-    message: I
+    message: I,
   ) => {
     socket?.send(
-      PacketWrapper.encode(PacketWrapper.create({ Packet: message })).finish()
+      PacketWrapper.encode(PacketWrapper.create({ Packet: message })).finish(),
     );
   };
 
   const onOpen = () => {
     console.log("socket connected");
+    setConnected(true);
     ON_CONNECT.invoke();
   };
 
@@ -103,13 +105,14 @@ function makeSocketContext() {
   const onClose = (e: CloseEvent) => {
     console.log("socket disconnected", reconnect, e);
     socket?.close();
+    setConnected(false);
+    ON_DISCONNECT.invoke();
     if (reconnect) {
       setTimeout(() => {
         if (reconnect) connect(currentIp()!, currentPort()!);
         else onClose(e);
       }, 2000);
     } else {
-      ON_DISCONNECT.invoke();
       batch(() => {
         setCurrentIp(undefined);
         setCurrentPort(undefined);
@@ -126,6 +129,7 @@ function makeSocketContext() {
   return {
     connect,
     disconnect,
+    connected,
     connection,
     send,
     ON_CONNECT,

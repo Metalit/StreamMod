@@ -20,7 +20,7 @@ import {
   PopoverTrigger,
 } from "./components/ui/popover";
 import { ConnectionIcon, FullscreenIcon } from "./components/ui/icons";
-import { Input } from "./ui";
+import { Input, Spinner } from "./ui";
 import { OptionsMenu, OptionsProvider, useOptions } from "./Options";
 import { SocketProvider, useSocket } from "./Socket";
 import DecoderWorker from "./lib/decoder_worker?worker";
@@ -252,7 +252,7 @@ function Stream() {
 }
 
 function ConnectMenu() {
-  const { connect, disconnect, connection } = useSocket();
+  const { connect, disconnect, connection, connected } = useSocket();
 
   const [ip, setIp] = createPersistentSignal("connect.address", "192.168.0.1");
   const [port, setPort] = createPersistentSignal("connect.port", "3308");
@@ -269,7 +269,12 @@ function ConnectMenu() {
   return (
     <Popover placement="bottom-end">
       <PopoverTrigger as={Button} class="w-10 p-1">
-        <ConnectionIcon />
+        <Show
+          when={!!connection() == connected()}
+          fallback={<Spinner size={5} invert />}
+        >
+          <ConnectionIcon />
+        </Show>
       </PopoverTrigger>
       <PopoverContent class="w-fit flex flex-col gap-4">
         <Input name="Quest IP" value={ip()} onChange={setIp} />
@@ -287,12 +292,12 @@ function ConnectMenu() {
 }
 
 function MainPage() {
-  const { connection } = useSocket();
+  const { connected } = useSocket();
 
   return (
     <div id="app" class="flex gap-2 p-2">
       <div class="grow">
-        <Show when={connection()}>
+        <Show when={connected()}>
           <Stream />
         </Show>
       </div>
@@ -301,7 +306,7 @@ function MainPage() {
       </Show>
       <div class="flex flex-col gap-2">
         <ConnectMenu />
-        <Show when={connection()}>
+        <Show when={connected()}>
           <OptionsMenu />
           <Button onClick={() => canvas?.requestFullscreen()} class="w-10 p-1">
             <FullscreenIcon />
